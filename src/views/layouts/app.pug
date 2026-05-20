@@ -1,0 +1,62 @@
+doctype html
+html(lang='es')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title #{title} | KPI
+    link(rel='stylesheet', href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css')
+    script(src='https://cdn.tailwindcss.com')
+    script.
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              kpi: {
+                1: '#03045E',
+                2: '#023E8A',
+                3: '#0077B6',
+                4: '#0096C7',
+                5: '#00B4D8',
+                6: '#48CAE4',
+                7: '#90E0EF',
+                8: '#ADE8F4',
+                9: '#CAF0F8'
+              }
+            }
+          }
+        }
+      }
+  body.bg-kpi-9.text-kpi-1
+    .min-h-screen.flex
+      include ../partials/sidebar
+      .flex-1.flex.flex-col
+        - const user = currentUser || {}
+        - const initials = (user.nombre || 'U').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
+        header.bg-white.border-b.border-kpi-8.px-6.py-4.flex.items-center.justify-between
+          h2.text-lg.font-semibold.text-kpi-1= title
+          .relative
+            button#userMenuButton.w-10.h-10.rounded-full.bg-kpi-3.text-white.font-semibold(type='button')= initials
+            #userMenu.hidden.absolute.right-0.mt-2.w-72.rounded-lg.bg-white.border.border-kpi-8.shadow-xl.z-20
+              .px-4.py-3.border-b.border-kpi-8
+                p.font-semibold.text-kpi-1= user.nombre || 'Sin nombre'
+                p.text-sm.text-kpi-2= user.correo || 'Sin correo'
+              .px-4.py-3.space-y-1.text-sm
+                p
+                  span.font-semibold Usuario: 
+                  | #{user.usuario || 'Sin definir'}
+                p
+                  span.font-semibold Departamento: 
+                  | #{user.departamentoNombre || 'Sin definir'}
+                p
+                  span.font-semibold Rol: 
+                  | #{user.rolNombre || 'Sin definir'}
+                p
+                  span.font-semibold Grupo: 
+                  | #{user.grupoNombre || 'Sin grupo'}
+              .px-4.py-3.border-t.border-kpi-8
+                form(method='post', action='/logout')
+                  button.w-full.rounded-md.bg-kpi-2.text-white.py-2.text-sm.font-medium(type='submit', class='hover:bg-kpi-1') Cerrar sesion
+        main.flex-1.p-6
+          include ../partials/flash
+          block content
+    script(src='/js/ui.js')

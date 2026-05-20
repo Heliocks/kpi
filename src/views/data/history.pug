@@ -1,0 +1,35 @@
+extends ../layouts/app
+
+block content
+  - const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+  - const periodLabel = monthNames[(workPeriod.workMonth || 1) - 1] + ' ' + workPeriod.workYear
+  .space-y-4
+    .rounded-xl.bg-white.border.border-kpi-8.p-5
+      .flex.flex-wrap.items-center.justify-between.gap-3
+        .space-y-1
+          h3.text-xl.font-semibold.text-kpi-1 Historial de captura
+          p.text-sm.text-kpi-2 Usuario: #{selectedUser.nombre} (#{selectedUser.usuario})
+          p.text-sm.text-kpi-2 KPI: #{kpi.nombre}
+          if kpi.tipo === 'gestion'
+            p.text-xs.text-kpi-2 Este KPI de gestion se calcula como promedio de capturas aprobadas por periodo.
+          p.text-xs.text-kpi-2 Periodo activo actual: #{periodLabel}
+        a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href=`/datos?userId=${selectedUser.id}`, class='hover:border-kpi-4') Regresar a datos
+
+    .rounded-xl.bg-white.border.border-kpi-8.overflow-hidden
+      if history.length
+        .overflow-x-auto
+          table.min-w-full.text-sm
+            thead.bg-kpi-8.text-kpi-1
+              tr
+                th.text-left.px-4.py-3 Mes
+                th.text-left.px-4.py-3= kpi.tipo === 'gestion' ? 'Valor promedio' : 'Valor capturado'
+                th.text-left.px-4.py-3 Ultima actualizacion
+            tbody
+              each row in history
+                tr.border-t.border-kpi-9
+                  td.px-4.py-3= `${monthNames[row.workMonth - 1]} ${row.workYear}`
+                  td.px-4.py-3= row.valor
+                  td.px-4.py-3= new Date(row.updatedAt).toLocaleString('es-MX')
+      else
+        .p-4
+          p.text-sm.text-kpi-2= kpi.tipo === 'gestion' ? 'Aun no hay historial de promedio aprobado para este KPI.' : 'Aun no hay historial de captura para este KPI y usuario.'

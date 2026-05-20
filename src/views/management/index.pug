@@ -1,0 +1,56 @@
+extends ../layouts/app
+
+block content
+  - const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+  .space-y-4
+    .rounded-xl.bg-white.border.border-kpi-8.p-5
+      .flex.flex-wrap.items-center.justify-between.gap-3
+        .space-y-1
+          h3.text-xl.font-semibold.text-kpi-1 Gestion de aprobaciones
+          p.text-sm.text-kpi-2 Revisa y aprueba capturas pendientes donde tu eres aprobador designado.
+        form(method='post', action='/gestion/aprobar-todos?_method=PUT')
+          button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Aprobar todos
+
+    if pendingGroups.length
+      each group in pendingGroups
+        .rounded-xl.bg-white.border.border-kpi-8.overflow-hidden
+          .px-4.py-3.border-b.border-kpi-8.bg-kpi-9
+            p.text-sm.font-medium.text-kpi-1= `${group.usuarioNombre} (${group.usuarioLogin})`
+          .overflow-x-auto
+            table.min-w-full.text-sm
+              thead.bg-kpi-8.text-kpi-1
+                tr
+                  th.text-left.px-4.py-3 KPI
+                  th.text-left.px-4.py-3 Periodo
+                  th.text-left.px-4.py-3 Valor capturado
+                  th.text-left.px-4.py-3 Ultima captura
+                  th.text-right.px-4.py-3 Acciones
+              tbody
+                each item in group.items
+                  tr.border-t.border-kpi-9
+                    td.px-4.py-3
+                      .flex.items-center.gap-2
+                        i(class=`fa-solid ${item.kpiIcono} text-kpi-3`)
+                        .leading-tight
+                          p.font-medium.text-kpi-1= item.kpiNombre
+                          p.text-xs.text-kpi-2 Formato: #{item.kpiFormato}
+                    td.px-4.py-3= `${monthNames[item.workMonth - 1]} ${item.workYear}`
+                    td.px-4.py-3= item.valor
+                    td.px-4.py-3= new Date(item.updatedAt).toLocaleString('es-MX')
+                    td.px-4.py-3
+                      .flex.items-center.justify-end.gap-2
+                        form(method='post', action='/gestion/aprobar?_method=PUT')
+                          input(type='hidden', name='kpiId', value=item.kpiId)
+                          input(type='hidden', name='userId', value=item.userId)
+                          input(type='hidden', name='workYear', value=item.workYear)
+                          input(type='hidden', name='workMonth', value=item.workMonth)
+                          button.rounded-md.bg-kpi-6.px-3.py-1.text-xs.font-medium.text-kpi-1(type='submit', class='hover:bg-kpi-7') Aprobar
+                        form(method='post', action='/gestion/rechazar?_method=PUT')
+                          input(type='hidden', name='kpiId', value=item.kpiId)
+                          input(type='hidden', name='userId', value=item.userId)
+                          input(type='hidden', name='workYear', value=item.workYear)
+                          input(type='hidden', name='workMonth', value=item.workMonth)
+                          button.rounded-md.bg-red-100.px-3.py-1.text-xs.font-medium.text-red-700(type='submit', class='hover:bg-red-200') Rechazar
+    else
+      .rounded-xl.bg-white.border.border-kpi-8.p-4
+        p.text-sm.text-kpi-2 No hay datos pendientes de aprobacion.

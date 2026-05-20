@@ -1,0 +1,24 @@
+- const activeTablero = activeMenu === 'tablero'
+- const activeKpi = activeMenu === 'kpi'
+- const activeDatos = activeMenu === 'datos'
+- const activeGestion = activeMenu === 'gestion'
+- const activeConfig = activeMenu === 'configuracion'
+- const sidebarUser = currentUser || {}
+- const canSeeConfiguration = ('' + (sidebarUser.rolNombre || '')).trim().toUpperCase() === 'ADMINISTRADOR'
+
+aside.w-64.bg-kpi-1.text-white.min-h-screen
+  .px-6.py-6.border-b.border-kpi-2
+    h1.text-xl.font-semibold KPI Control
+    p.text-xs.text-kpi-8.mt-1 Sistema modular
+  nav.px-4.py-6.space-y-2
+    a.flex.items-center.gap-2.rounded-lg.px-3.py-2.transition(class=activeTablero ? 'bg-kpi-3 text-white' : 'text-kpi-8 hover:bg-kpi-2 hover:text-white', href='/tablero')
+      span Tablero
+    a.flex.items-center.gap-2.rounded-lg.px-3.py-2.transition(class=activeKpi ? 'bg-kpi-3 text-white' : 'text-kpi-8 hover:bg-kpi-2 hover:text-white', href='/kpi')
+      span KPI
+    a.flex.items-center.gap-2.rounded-lg.px-3.py-2.transition(class=activeDatos ? 'bg-kpi-3 text-white' : 'text-kpi-8 hover:bg-kpi-2 hover:text-white', href='/datos')
+      span Datos
+    a.flex.items-center.gap-2.rounded-lg.px-3.py-2.transition(class=activeGestion ? 'bg-kpi-3 text-white' : 'text-kpi-8 hover:bg-kpi-2 hover:text-white', href='/gestion')
+      span Gestion
+    if canSeeConfiguration
+      a.flex.items-center.gap-2.rounded-lg.px-3.py-2.transition(class=activeConfig ? 'bg-kpi-3 text-white' : 'text-kpi-8 hover:bg-kpi-2 hover:text-white', href='/configuracion')
+        span Configuracion

@@ -1,0 +1,33 @@
+doctype html
+html(lang='es')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title #{title} | KPI
+    script(src='https://cdn.tailwindcss.com')
+    script.
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              kpi: {
+                1: '#03045E',
+                2: '#023E8A',
+                3: '#0077B6',
+                4: '#0096C7',
+                5: '#00B4D8',
+                6: '#48CAE4',
+                7: '#90E0EF',
+                8: '#ADE8F4',
+                9: '#CAF0F8'
+              }
+            }
+          }
+        }
+      }
+  body.min-h-screen.bg-gradient-to-br.from-kpi-1.via-kpi-2.to-kpi-3.flex.items-center.justify-center.p-4
+    .w-full.max-w-md.bg-white.rounded-xl.shadow-2xl.p-6
+      h1.text-2xl.font-bold.text-kpi-1.mb-1 Control KPI
+      p.text-sm.text-kpi-2.mb-6 Inicia sesion para continuar
+      include ../partials/flash
+      block content

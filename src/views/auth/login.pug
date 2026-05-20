@@ -1,0 +1,16 @@
+extends ../layouts/auth
+
+block content
+  form(method='post', action='/login').space-y-4
+    .space-y-1
+      label.block.text-sm.font-medium.text-kpi-1(for='correo') Correo
+      input#correo.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='email', name='correo', placeholder='usuario@empresa.com', required, class='focus:outline-none focus:ring-2 focus:ring-kpi-4')
+    .space-y-1
+      label.block.text-sm.font-medium.text-kpi-1(for='password') Contrasena
+      input#password.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='password', name='password', required, class='focus:outline-none focus:ring-2 focus:ring-kpi-4')
+    button.w-full.rounded-lg.bg-kpi-3.text-white.py-2.font-medium(type='submit', class='hover:bg-kpi-2') Entrar
+
+  .mt-4.rounded-lg.bg-kpi-9.p-3.text-xs.text-kpi-2
+    p.font-semibold Credenciales iniciales
+    p Correo: #{defaultLogin.correo}
+    p Password: #{defaultLogin.password}

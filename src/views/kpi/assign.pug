@@ -1,0 +1,26 @@
+extends ../layouts/app
+
+block content
+  .flex.flex-wrap.items-center.justify-between.gap-3.mb-4
+    .space-y-1
+      h3.text-xl.font-semibold.text-kpi-1 Asignar usuarios
+      p.text-sm.text-kpi-2 KPI: #{kpi.nombre}
+    a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href='/kpi', class='hover:border-kpi-4') Regresar al listado
+
+  .rounded-xl.bg-white.border.border-kpi-8.p-5
+    form.space-y-4(method='post', action=`/kpi/${kpi.id}/asignacion?_method=PUT`)
+      if users.length
+        p.text-sm.text-kpi-2 Selecciona uno o varios usuarios activos para este KPI.
+        .max-h-96.overflow-y-auto.space-y-2.pr-1
+          each user in users
+            label.flex.items-center.gap-3.rounded-lg.border.border-kpi-8.p-3(class='hover:bg-kpi-9')
+              input.h-4.w-4(type='checkbox', name='userIds', value=user.id, checked=assignedUserIds.includes(user.id))
+              .leading-tight
+                p.text-sm.font-medium.text-kpi-1= user.nombre
+                p.text-xs.text-kpi-2 #{user.usuario} - #{user.correo}
+      else
+        p.text-sm.text-kpi-2 No hay usuarios activos para asignar.
+
+      .flex.items-center.gap-2
+        button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Guardar asignacion
+        a.rounded-lg.bg-white.border.border-kpi-7.px-4.py-2.text-sm.text-kpi-2(href='/kpi', class='hover:border-kpi-4') Cancelar

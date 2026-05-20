@@ -1,0 +1,38 @@
+{
+  "usernames": [
+    {
+      "id": "usrn-001",
+      "name": "admin.kpi",
+      "isActive": true
+    },
+    {
+      "id": "usrn-002",
+      "name": "analista.kpi",
+      "isActive": true
+    }
+  ],
+  "departments": [
+    {
+      "id": "dept-001",
+      "name": "Direccion General",
+      "isActive": true
+    },
+    {
+      "id": "dept-002",
+      "name": "Operacion",
+      "isActive": true
+    }
+  ],
+  "roles": [
+    {
+      "id": "role-001",
+      "name": "Administrador",
+      "isActive": true
+    },
+    {
+      "id": "role-002",
+      "name": "Analista",
+      "isActive": true
+    }
+  ]
+}

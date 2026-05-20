@@ -1,0 +1,131 @@
+extends ../layouts/app
+
+block content
+  .flex.flex-wrap.items-center.justify-between.gap-3.mb-4
+    .space-y-1
+      h3.text-xl.font-semibold.text-kpi-1 Nuevo KPI
+      p.text-sm.text-kpi-2 Periodo activo: #{workPeriod.workMonth}/#{workPeriod.workYear}
+    a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href='/kpi', class='hover:border-kpi-4') Regresar al listado
+
+  .rounded-xl.bg-white.border.border-kpi-8.p-5
+    form.space-y-4(method='post', action='/kpi')
+      .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='nombre') Nombre (max 250)
+          input#nombre.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='text', name='nombre', maxlength='250', required, value=formValues.nombre)
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='tipo') Tipo de KPI
+          select#tipo.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='tipo', required, data-kpi-type='true')
+            each typeOption in options.typeOptions
+              option(value=typeOption, selected=typeOption === formValues.tipo).capitalize= typeOption
+
+        .space-y-1(data-kpi-base-wrapper='true')
+          label.block.text-sm.font-medium.text-kpi-1(for='kpiBaseId') KPI base para gestion
+          select#kpiBaseId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='kpiBaseId', data-kpi-base='true')
+            option(value='') Selecciona un KPI base
+            each baseKpi in baseKpis
+              option(value=baseKpi.id, selected=String(baseKpi.id) === String(formValues.kpiBaseId))= `${baseKpi.nombre} (ID ${baseKpi.id})`
+          p.text-xs.text-kpi-2 Solo KPI de captura con formato numero/porcentaje.
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='icono') Icono
+          .relative(data-icon-picker='true')
+            select#icono.hidden(name='icono', required)
+              option(value='') Selecciona un icono
+              each iconName in options.iconOptions
+                option(value=iconName, selected=iconName === formValues.icono)= iconName
+            button#iconPickerButton.w-full.rounded-lg.border.border-kpi-7.bg-white.px-3.py-2.text-left(type='button', data-icon-picker-toggle='true')
+              if formValues.icono
+                i(class=`fa-solid ${formValues.icono} text-kpi-3 text-lg`)
+              else
+                span.text-sm.text-kpi-2 Selecciona un icono
+            .hidden.absolute.left-0.right-0.z-10.mt-2.rounded-lg.border.border-kpi-7.bg-white.p-2.shadow-lg.max-h-56.overflow-y-auto(data-icon-picker-menu='true')
+              each iconGroup in options.iconGroups
+                .mb-3
+                  p.text-xs.font-semibold.text-kpi-2.mb-2= iconGroup.label
+                  .grid.grid-cols-4.gap-2
+                    each iconName in iconGroup.icons
+                      button.w-full.rounded-md.border.border-kpi-8.p-2.text-center.text-kpi-3.transition(type='button', data-icon-value=iconName, class=formValues.icono === iconName ? 'border-kpi-3 bg-kpi-9' : 'hover:border-kpi-4 hover:bg-kpi-9', title=iconName)
+                        i(class=`fa-solid ${iconName} text-lg`)
+
+        .space-y-1(class='md:col-span-2')
+          label.block.text-sm.font-medium.text-kpi-1(for='descripcion') Descripcion (opcional, max 500)
+          textarea#descripcion.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='descripcion', maxlength='500', rows='3')= formValues.descripcion
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='frecuencia') ?Cuando se ingresara este KPI?
+          select#frecuencia.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='frecuencia', required)
+            option(value='') Selecciona una frecuencia
+            each frequency in options.frequencyOptions
+              option(value=frequency).capitalize= frequency
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='formato') Formato
+          select#formato.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='formato', required)
+            option(value='') Selecciona un formato
+            each format in options.formatOptions
+              option(value=format).capitalize= format
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='objetivo') ?El KPI tiene un objetivo?
+          input#objetivo.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='text', name='objetivo', maxlength='120', placeholder='Valor objetivo', value=formValues.objetivo)
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='mejorDireccion') ?Cual es la mejor direccion?
+          select#mejorDireccion.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='mejorDireccion', required)
+            option(value='') Selecciona direccion
+            each direction in options.directionOptions
+              option(value=direction).capitalize= direction
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='categoriaCatalogId') Categoria
+          select#categoriaCatalogId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='categoriaCatalogId', required)
+            option(value='') Selecciona categoria KPI
+            each category in categories
+              if category.isActive
+                option(value=category.id)= category.name
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='tipoAgregacion') ?Como se agrega el KPI?
+          select#tipoAgregacion.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='tipoAgregacion', required)
+            option(value='') Selecciona opcion
+            each aggregation in options.aggregationOptions
+              option(value=aggregation).capitalize= aggregation
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='valorMin') Valor Min
+          input#valorMin.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorMin', required, value=formValues.valorMin)
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='valorSuficiente') Valor Suficiente
+          input#valorSuficiente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorSuficiente', required, value=formValues.valorSuficiente)
+
+        .space-y-1
+          label.block.text-sm.font-medium.text-kpi-1(for='valorSobresaliente') Valor Sobresaliente
+          input#valorSobresaliente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorSobresaliente', required, value=formValues.valorSobresaliente)
+
+      button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Guardar KPI
+
+  script.
+    (function setupKpiTypeSelector() {
+      const typeSelect = document.querySelector('[data-kpi-type="true"]');
+      const baseWrapper = document.querySelector('[data-kpi-base-wrapper="true"]');
+      const baseSelect = document.querySelector('[data-kpi-base="true"]');
+
+      if (!typeSelect || !baseWrapper || !baseSelect) {
+        return;
+      }
+
+      function syncKpiTypeView() {
+        const isGestion = typeSelect.value === 'gestion';
+        baseWrapper.classList.toggle('hidden', !isGestion);
+        baseSelect.required = isGestion;
+        if (!isGestion) {
+          baseSelect.value = '';
+        }
+      }
+
+      typeSelect.addEventListener('change', syncKpiTypeView);
+      syncKpiTypeView();
+    })();

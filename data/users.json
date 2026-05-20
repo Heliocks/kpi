@@ -1,0 +1,13 @@
+[
+  {
+    "id": "user-001",
+    "nombre": "Administrador KPI",
+    "correo": "admin@kpi.local",
+    "usuarioCatalogId": "usrn-001",
+    "departamentoCatalogId": "dept-001",
+    "rolCatalogId": "role-001",
+    "passwordHash": "$2b$10$K/9kPnFQfh.8kDuCEJZCAuw1rOQ5WQ6P/81n3n/78QF/LdYcL65Bu",
+    "createdAt": "2026-03-20T10:00:00.000Z",
+    "updatedAt": "2026-03-20T10:00:00.000Z"
+  }
+]

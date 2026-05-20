@@ -1,0 +1,75 @@
+extends ../layouts/app
+
+block content
+  - const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+  - const periodLabel = monthNames[(workPeriod.workMonth || 1) - 1] + ' ' + workPeriod.workYear
+  .space-y-4
+    .rounded-xl.bg-white.border.border-kpi-8.p-5
+      .flex.flex-wrap.items-end.justify-between.gap-3
+        .space-y-1
+          h3.text-xl.font-semibold.text-kpi-1 Captura de datos KPI
+          p.text-sm.text-kpi-2 Periodo abierto: #{periodLabel}
+          if isAdmin
+            p.text-xs.text-kpi-2 Puedes consultar indicadores de cualquier usuario activo.
+          else
+            p.text-xs.text-kpi-2 Puedes consultar usuarios activos de tu mismo departamento.
+        form.flex.items-end.gap-2(method='get', action='/datos')
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='userId') Usuario
+            select#userId.w-72.rounded-lg.border.border-kpi-7.px-3.py-2(name='userId', required)
+              each user in users
+                option(value=user.id, selected=selectedUser && user.id === selectedUser.id)= `${user.nombre} (${user.usuario})`
+          button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Ver KPI
+
+    .rounded-xl.bg-white.border.border-kpi-8.overflow-hidden
+      if selectedUser
+        .px-4.py-3.border-b.border-kpi-8.bg-kpi-9
+          p.text-sm.font-medium.text-kpi-1 Usuario seleccionado: #{selectedUser.nombre} (#{selectedUser.usuario})
+        if kpis.length
+          form(method='post', action='/datos?_method=PUT')
+            input(type='hidden', name='userId', value=selectedUser.id)
+            .overflow-x-auto
+              table.min-w-full.text-sm
+                thead.bg-kpi-8.text-kpi-1
+                  tr
+                    th.text-left.px-4.py-3 KPI
+                    th.text-left.px-4.py-3 Actual (#{periodLabel})
+                    th.text-left.px-4.py-3 Objetivo
+                    th.text-center.px-4.py-3 Historial
+                tbody
+                  each kpi in kpis
+                    tr.border-t.border-kpi-9
+                      td.px-4.py-3
+                        .flex.items-center.gap-2
+                          i(class=`fa-solid ${kpi.icono} text-kpi-3`)
+                          .leading-tight
+                            p.font-medium.text-kpi-1= kpi.nombre
+                            p.text-xs.text-kpi-2 Formato: #{kpi.formato}
+                      td.px-4.py-3
+                        if kpi.tipo === 'gestion'
+                          input.w-48.rounded-lg.border.border-kpi-8.bg-kpi-9.px-3.py-2.text-kpi-1(
+                            type='text',
+                            value=kpi.currentValue !== null ? kpi.currentValue : '',
+                            placeholder='Calculado automaticamente',
+                            readonly
+                          )
+                        else
+                          input.w-48.rounded-lg.border.border-kpi-7.px-3.py-2(
+                            type='text',
+                            name=`entries[kpi_${kpi.id}]`,
+                            value=kpi.currentValue !== null ? kpi.currentValue : '',
+                            placeholder=kpi.formato === 'fecha' ? 'AAAA-MM-DD' : 'Ingresa valor'
+                          )
+                      td.px-4.py-3
+                        span.text-kpi-1= kpi.objetivo || 'Sin objetivo'
+                      td.px-4.py-3.text-center
+                        a.inline-flex.h-9.w-9.items-center.justify-center.rounded-md.bg-kpi-6.text-kpi-1(href=`/datos/historial?userId=${selectedUser.id}&kpiId=${kpi.id}`, title='Ver historial', class='hover:bg-kpi-7')
+                          i.fa-solid.fa-eye
+            .p-4.border-t.border-kpi-8
+              button.rounded-lg.bg-kpi-3.px-5.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Guardar
+        else
+          .p-4
+            p.text-sm.text-kpi-2 El usuario seleccionado no tiene KPI asignados.
+      else
+        .p-4
+          p.text-sm.text-kpi-2 No hay usuarios disponibles para capturar datos.

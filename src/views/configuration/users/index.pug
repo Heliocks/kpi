@@ -1,0 +1,112 @@
+extends ../../layouts/app
+
+block content
+  .flex.flex-wrap.items-center.justify-between.gap-3.mb-4
+    .flex.items-center.gap-2
+      a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href='/configuracion', class='hover:border-kpi-4') Regresar
+      h3.text-xl.font-semibold.text-kpi-1 Usuarios
+    .flex.items-center.gap-2
+      if mode
+        a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href='/configuracion/usuarios', class='hover:border-kpi-4') Cancelar
+      else
+        a.inline-flex.items-center.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(href='/configuracion/usuarios/nuevo', class='hover:bg-kpi-2') Nuevo usuario
+
+  if mode
+    - const isEdit = mode === 'edit'
+    .rounded-xl.bg-white.border.border-kpi-8.p-5.mb-5
+      h4.text-lg.font-semibold.text-kpi-1.mb-4= isEdit ? 'Editar usuario' : 'Nuevo usuario'
+      form.space-y-4(method='post', action=isEdit ? `/configuracion/usuarios/${selectedUserId}?_method=PUT` : '/configuracion/usuarios')
+        .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='nombre') Nombre
+            input#nombre.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='text', name='nombre', required, value=formValues.nombre)
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='correo') Correo
+            input#correo.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='email', name='correo', required, value=formValues.correo)
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='usuario') Usuario
+            if isEdit
+              input#usuario.w-full.rounded-lg.border.border-kpi-7.bg-slate-100.px-3.py-2(type='text', value=formValues.usuario, readonly)
+              p.text-xs.text-kpi-2.mt-1 El usuario no puede modificarse despues de creado.
+            else
+              input#usuario.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='text', name='usuario', required, value=formValues.usuario, placeholder='ej. jtorres')
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='departamentoCatalogId') Departamento (catalogo)
+            select#departamentoCatalogId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='departamentoCatalogId', required)
+              option(value='') Selecciona un departamento
+              each item in catalogs.departments
+                if item.isActive || item.id === formValues.departamentoCatalogId
+                  option(value=item.id, selected=item.id === formValues.departamentoCatalogId)= item.name
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='rolCatalogId') Rol (catalogo)
+            select#rolCatalogId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='rolCatalogId', required)
+              option(value='') Selecciona un rol
+              each item in catalogs.roles
+                if item.isActive || item.id === formValues.rolCatalogId
+                  option(value=item.id, selected=item.id === formValues.rolCatalogId)= item.name
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='grupoCatalogId') Grupo (catalogo, opcional)
+            select#grupoCatalogId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='grupoCatalogId')
+              option(value='') Sin grupo
+              each item in catalogs.groups
+                if item.isActive || item.id === formValues.grupoCatalogId
+                  option(value=item.id, selected=item.id === formValues.grupoCatalogId)= item.name
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='jefeDirectoUserId') Jefe directo (opcional)
+            select#jefeDirectoUserId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='jefeDirectoUserId')
+              option(value='') Sin jefe directo
+              each item in users
+                if item.id !== selectedUserId && (item.isActive || item.id === formValues.jefeDirectoUserId)
+                  option(value=item.id, selected=item.id === formValues.jefeDirectoUserId)= `${item.nombre} (${item.usuario})`
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='aprobadorDesignadoUserId') Aprobador designado (opcional)
+            select#aprobadorDesignadoUserId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='aprobadorDesignadoUserId')
+              option(value='') Sin aprobador designado
+              each item in users
+                if item.id !== selectedUserId && (item.isActive || item.id === formValues.aprobadorDesignadoUserId)
+                  option(value=item.id, selected=item.id === formValues.aprobadorDesignadoUserId)= `${item.nombre} (${item.usuario})`
+          .space-y-1
+            label.block.text-sm.font-medium.text-kpi-1(for='password') #{isEdit ? 'Contrasena (opcional para actualizar)' : 'Contrasena'}
+            input#password.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='password', name='password', required=!isEdit)
+        button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2')= isEdit ? 'Guardar cambios' : 'Crear usuario'
+
+  .rounded-xl.bg-white.border.border-kpi-8.overflow-hidden
+    .overflow-x-auto
+      table.min-w-full.text-sm
+        thead.bg-kpi-8.text-kpi-1
+          tr
+            th.text-left.px-4.py-3 Nombre
+            th.text-left.px-4.py-3 Correo
+            th.text-left.px-4.py-3 Usuario
+            th.text-left.px-4.py-3 Departamento
+            th.text-left.px-4.py-3 Rol
+            th.text-left.px-4.py-3 Grupo
+            th.text-left.px-4.py-3 Jefe directo
+            th.text-left.px-4.py-3 Aprobador designado
+            th.text-left.px-4.py-3 Estatus
+            th.text-right.px-4.py-3 Acciones
+        tbody
+          if users.length
+            each user in users
+              tr.border-t.border-kpi-9
+                td.px-4.py-3= user.nombre
+                td.px-4.py-3= user.correo
+                td.px-4.py-3= user.usuario
+                td.px-4.py-3= user.departamentoNombre
+                td.px-4.py-3= user.rolNombre
+                td.px-4.py-3= user.grupoNombre
+                td.px-4.py-3= user.jefeDirectoNombre
+                td.px-4.py-3= user.aprobadorDesignadoNombre
+                td.px-4.py-3
+                  span.inline-flex.rounded-full.px-2.py-1.text-xs.font-medium(class=user.isActive ? 'bg-kpi-7 text-kpi-1' : 'bg-gray-200 text-gray-700')= user.estadoNombre
+                td.px-4.py-3
+                  .flex.items-center.justify-end.gap-2
+                    a.rounded-md.bg-kpi-6.px-3.py-1.text-xs.font-medium.text-kpi-1(href=`/configuracion/usuarios/${user.id}/editar`, class='hover:bg-kpi-7') Editar
+                    form(method='post', action=`/configuracion/usuarios/${user.id}/status?_method=PUT`)
+                      input(type='hidden', name='isActive', value=user.isActive ? 'false' : 'true')
+                      button.rounded-md.px-3.py-1.text-xs.font-medium(type='submit', class=user.isActive ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200')= user.isActive ? 'Inactivar' : 'Activar'
+                    form(method='post', action=`/configuracion/usuarios/${user.id}?_method=DELETE`)
+                      button.rounded-md.bg-red-100.px-3.py-1.text-xs.font-medium.text-red-700(type='submit', data-confirm='true', class='hover:bg-red-200') Eliminar
+          else
+            tr
+              td.px-4.py-4.text-center.text-kpi-2(colspan='10') No hay usuarios registrados.

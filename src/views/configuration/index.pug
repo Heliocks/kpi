@@ -1,0 +1,28 @@
+extends ../layouts/app
+
+block content
+  .rounded-xl.bg-white.border.border-kpi-8.p-5.mb-4
+    h3.text-lg.font-semibold.text-kpi-1 Periodo de trabajo
+    p.text-sm.text-kpi-2.mt-1 Define el anio y mes oficial para medir KPIs.
+    - const selectedYear = workPeriod && workPeriod.workYear ? workPeriod.workYear : ''
+    - const selectedMonth = workPeriod && workPeriod.workMonth ? workPeriod.workMonth : ''
+    form.mt-4.grid.grid-cols-1.gap-3.items-end(method='post', action='/configuracion/periodo?_method=PUT', class='md:grid-cols-4')
+      .space-y-1
+        label.block.text-sm.font-medium.text-kpi-1(for='workYear') Anio
+        input#workYear.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', name='workYear', min='2000', max='2100', required, value=selectedYear)
+      .space-y-1
+        label.block.text-sm.font-medium.text-kpi-1(for='workMonth') Mes
+        select#workMonth.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='workMonth', required)
+          - const monthLabels = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+          each monthName, idx in monthLabels
+            - const monthValue = idx + 1
+            option(value=monthValue, selected=monthValue === selectedMonth)= monthName
+      button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='md:col-span-2 hover:bg-kpi-2') Guardar periodo
+
+  .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
+    a.block.rounded-xl.bg-white.border.border-kpi-8.p-6.transition(href='/configuracion/usuarios', class='hover:border-kpi-4')
+      h3.text-lg.font-semibold.text-kpi-1 CRUD de usuarios
+      p.text-sm.text-kpi-2.mt-2 Alta, edicion, baja y consulta de usuarios del sistema.
+    a.block.rounded-xl.bg-white.border.border-kpi-8.p-6.transition(href='/configuracion/catalogos', class='hover:border-kpi-4')
+      h3.text-lg.font-semibold.text-kpi-1 Catalogos base
+      p.text-sm.text-kpi-2.mt-2 Administra catalogos de departamento, rol, grupos y categorias KPI.
