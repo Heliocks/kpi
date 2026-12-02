@@ -38,6 +38,11 @@ class KpiService {
     return kpiRepository.create(input);
   }
 
+  async updateKpi(kpi, payload) {
+    const input = await this.validatePayload(payload, kpi);
+    return kpiRepository.update(kpi.id, input);
+  }
+
   async countByCategoryId(categoryId) {
     return kpiRepository.countByCategoryId(categoryId);
   }
@@ -73,7 +78,7 @@ class KpiService {
     await kpiRepository.replaceAssignments(kpi.id, userIds);
   }
 
-  async validatePayload(payload) {
+  async validatePayload(payload, currentKpi) {
     const nombre = String(payload.nombre || '').trim();
     const icono = String(payload.icono || '').trim();
     const descripcion = String(payload.descripcion || '').trim();
@@ -142,7 +147,7 @@ class KpiService {
       throw new Error('Debes seleccionar una categoria KPI valida.');
     }
 
-    if (!selectedCategory.isActive) {
+    if (!selectedCategory.isActive && selectedCategory.id !== currentKpi?.categoriaCatalogId) {
       throw new Error('Solo puedes seleccionar categorias KPI activas.');
     }
 
@@ -150,7 +155,9 @@ class KpiService {
     if (tipo === 'gestion') {
       const parsedKpiBaseId = this.parsePositiveInteger(kpiBaseIdRaw, 'KPI base');
       const availableBaseKpis = await this.listManagementBaseKpis();
-      const selectedBaseKpi = availableBaseKpis.find((kpi) => kpi.id === parsedKpiBaseId);
+      const selectedBaseKpi = availableBaseKpis.find(
+        (kpi) => kpi.id === parsedKpiBaseId && kpi.id !== currentKpi?.id
+      );
 
       if (!selectedBaseKpi) {
         throw new Error(
@@ -197,7 +204,7 @@ class KpiService {
     }
 
     const numericValue = Number(parsedValue);
-    if (Number.isNaN(numericValue)) {
+    if (!Number.isFinite(numericValue)) {
       throw new Error(`El valor ${fieldName} debe ser numerico.`);
     }
 
@@ -207,13 +214,13 @@ class KpiService {
   async getKpiOrFail(kpiId) {
     const parsedId = Number(kpiId);
 
-    if (!Number.isInteger(parsedId) || parsedId <= 0) {
-      throw new Error('El KPI solicitado no es valido.');
+    if (!Number.isInteger(parsedId) || parsedId <= 0 || parsedId > 2147483647) {
+      throw Object.assign(new Error('El KPI solicitado no es valido.'), { status: 404 });
     }
 
     const kpi = await kpiRepository.getById(parsedId);
     if (!kpi) {
-      throw new Error('KPI no encontrado.');
+      throw Object.assign(new Error('KPI no encontrado.'), { status: 404 });
     }
 
     return kpi;

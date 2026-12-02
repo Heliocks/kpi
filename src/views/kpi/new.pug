@@ -3,12 +3,14 @@ extends ../layouts/app
 block content
   .flex.flex-wrap.items-center.justify-between.gap-3.mb-4
     .space-y-1
-      h3.text-xl.font-semibold.text-kpi-1 Nuevo KPI
+      h3.text-xl.font-semibold.text-kpi-1= title
       p.text-sm.text-kpi-2 Periodo activo: #{workPeriod.workMonth}/#{workPeriod.workYear}
     a.inline-flex.items-center.rounded-lg.bg-white.border.border-kpi-7.px-3.py-2.text-sm.text-kpi-2(href='/kpi', class='hover:border-kpi-4') Regresar al listado
 
   .rounded-xl.bg-white.border.border-kpi-8.p-5
-    form.space-y-4(method='post', action='/kpi')
+    if validationError
+      p.mb-4.rounded-lg.border.border-red-400.bg-red-100.px-4.py-3.text-red-800(role='alert')= validationError
+    form.space-y-4(method='post', action=kpi ? `/kpi/${kpi.id}?_method=PUT` : '/kpi')
       .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='nombre') Nombre (max 250)
@@ -27,6 +29,8 @@ block content
             each baseKpi in baseKpis
               option(value=baseKpi.id, selected=String(baseKpi.id) === String(formValues.kpiBaseId))= `${baseKpi.nombre} (ID ${baseKpi.id})`
           p.text-xs.text-kpi-2 Solo KPI de captura con formato numero/porcentaje.
+          if kpi
+            p.text-xs.text-kpi-2 Si cambias el KPI base, el historial se calculará con la nueva base.
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='icono') Icono
@@ -58,14 +62,14 @@ block content
           select#frecuencia.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='frecuencia', required)
             option(value='') Selecciona una frecuencia
             each frequency in options.frequencyOptions
-              option(value=frequency).capitalize= frequency
+              option(value=frequency, selected=frequency === formValues.frecuencia).capitalize= frequency
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='formato') Formato
           select#formato.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='formato', required)
             option(value='') Selecciona un formato
             each format in options.formatOptions
-              option(value=format).capitalize= format
+              option(value=format, selected=format === formValues.formato).capitalize= format
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='objetivo') ?El KPI tiene un objetivo?
@@ -76,34 +80,34 @@ block content
           select#mejorDireccion.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='mejorDireccion', required)
             option(value='') Selecciona direccion
             each direction in options.directionOptions
-              option(value=direction).capitalize= direction
+              option(value=direction, selected=direction === formValues.mejorDireccion).capitalize= direction
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='categoriaCatalogId') Categoria
           select#categoriaCatalogId.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='categoriaCatalogId', required)
             option(value='') Selecciona categoria KPI
             each category in categories
-              if category.isActive
-                option(value=category.id)= category.name
+              if category.isActive || (kpi && category.id === kpi.categoriaCatalogId)
+                option(value=category.id, selected=category.id === formValues.categoriaCatalogId)= category.isActive ? category.name : `${category.name} (inactiva)`
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='tipoAgregacion') ?Como se agrega el KPI?
           select#tipoAgregacion.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(name='tipoAgregacion', required)
             option(value='') Selecciona opcion
             each aggregation in options.aggregationOptions
-              option(value=aggregation).capitalize= aggregation
+              option(value=aggregation, selected=aggregation === formValues.tipoAgregacion).capitalize= aggregation
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='valorMin') Valor Min
-          input#valorMin.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorMin', required, value=formValues.valorMin)
+          input#valorMin.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step=kpi ? '0.0001' : '0.01', name='valorMin', required, value=formValues.valorMin)
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='valorSuficiente') Valor Suficiente
-          input#valorSuficiente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorSuficiente', required, value=formValues.valorSuficiente)
+          input#valorSuficiente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step=kpi ? '0.0001' : '0.01', name='valorSuficiente', required, value=formValues.valorSuficiente)
 
         .space-y-1
           label.block.text-sm.font-medium.text-kpi-1(for='valorSobresaliente') Valor Sobresaliente
-          input#valorSobresaliente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step='0.01', name='valorSobresaliente', required, value=formValues.valorSobresaliente)
+          input#valorSobresaliente.w-full.rounded-lg.border.border-kpi-7.px-3.py-2(type='number', step=kpi ? '0.0001' : '0.01', name='valorSobresaliente', required, value=formValues.valorSobresaliente)
 
       button.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(type='submit', class='hover:bg-kpi-2') Guardar KPI
 

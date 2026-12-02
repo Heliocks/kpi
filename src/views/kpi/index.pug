@@ -5,7 +5,8 @@ block content
     .space-y-1
       h3.text-xl.font-semibold.text-kpi-1 Listado de KPIs
       p.text-sm.text-kpi-2 Periodo activo: #{workPeriod.workMonth}/#{workPeriod.workYear}
-    a.inline-flex.items-center.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(href='/kpi/nuevo', class='hover:bg-kpi-2') Anadir KPI
+    if isAdmin
+      a.inline-flex.items-center.rounded-lg.bg-kpi-3.px-4.py-2.text-sm.font-medium.text-white(href='/kpi/nuevo', class='hover:bg-kpi-2') Añadir KPI
 
   .rounded-xl.bg-white.border.border-kpi-8.overflow-hidden
     .overflow-x-auto
@@ -33,7 +34,9 @@ block content
                 td.px-4.py-3.capitalize= kpi.frecuencia
                 td.px-4.py-3
                   .flex.items-center.justify-end.gap-2
-                    a.rounded-md.bg-kpi-6.px-3.py-1.text-xs.font-medium.text-kpi-1(href=`/kpi/${kpi.id}/asignar`, class='hover:bg-kpi-7') Asignar
+                    if isAdmin
+                      a.rounded-md.bg-kpi-6.px-3.py-1.text-xs.font-medium.text-kpi-1(href=`/kpi/${kpi.id}/editar`, class='hover:bg-kpi-7') Editar
+                      a.rounded-md.bg-kpi-6.px-3.py-1.text-xs.font-medium.text-kpi-1(href=`/kpi/${kpi.id}/asignar`, class='hover:bg-kpi-7') Asignar
                     span.text-xs.text-kpi-2 #{kpi.usuariosAsignados || 0} usuarios
           else
             tr

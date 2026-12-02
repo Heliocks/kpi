@@ -135,6 +135,7 @@ class DataService {
 
         return {
           kpiId: kpi.id,
+          formato: kpi.formato,
           valor: normalizedValue
         };
       });

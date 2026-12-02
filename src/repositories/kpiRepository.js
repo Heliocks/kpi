@@ -1,5 +1,30 @@
 const { query, withTransaction } = require('../config/db');
 
+function kpiValues(payload) {
+  return [
+    payload.nombre,
+    payload.tipo,
+    payload.kpiBaseId,
+    payload.icono,
+    payload.descripcion,
+    payload.frecuencia,
+    payload.formato,
+    payload.objetivo,
+    payload.mejorDireccion,
+    payload.categoriaCatalogId,
+    payload.tipoAgregacion,
+    payload.valorMin,
+    payload.valorSuficiente,
+    payload.valorSobresaliente
+  ];
+}
+
+function validateBaseKpi(baseKpi) {
+  if (!baseKpi || baseKpi.tipo !== 'captura' || baseKpi.formato === 'fecha') {
+    throw new Error('Debes seleccionar un KPI base valido (tipo captura y formato numerico/porcentaje).');
+  }
+}
+
 function toIsoString(value) {
   if (!value) {
     return null;
@@ -139,61 +164,56 @@ class KpiRepository {
   }
 
   async create(payload) {
-    const { rows } = await query(
-      `
-        INSERT INTO kpis (
-          nombre,
-          tipo,
-          kpi_base_id,
-          icono,
-          descripcion,
-          frecuencia,
-          formato,
-          objetivo,
-          mejor_direccion,
-          categoria_catalog_id,
-          tipo_agregacion,
-          valor_min,
-          valor_suficiente,
-          valor_sobresaliente
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-        RETURNING
-          id,
-          nombre,
-          tipo,
-          kpi_base_id,
-          icono,
-          descripcion,
-          frecuencia,
-          formato,
-          objetivo,
-          mejor_direccion,
-          categoria_catalog_id,
-          tipo_agregacion,
-          valor_min,
-          valor_suficiente,
-          valor_sobresaliente,
-          created_at,
-          updated_at
-      `,
-      [
-        payload.nombre,
-        payload.tipo,
-        payload.kpiBaseId,
-        payload.icono,
-        payload.descripcion,
-        payload.frecuencia,
-        payload.formato,
-        payload.objetivo,
-        payload.mejorDireccion,
-        payload.categoriaCatalogId,
-        payload.tipoAgregacion,
-        payload.valorMin,
-        payload.valorSuficiente,
-        payload.valorSobresaliente
-      ]
-    );
+    const { rows } = await withTransaction(async (client) => {
+      if (payload.kpiBaseId) {
+        const { rows: bases } = await client.query(
+          'SELECT tipo, formato FROM kpis WHERE id = $1 FOR SHARE',
+          [payload.kpiBaseId]
+        );
+        validateBaseKpi(bases[0]);
+      }
+
+      return client.query(
+        `
+          INSERT INTO kpis (
+            nombre,
+            tipo,
+            kpi_base_id,
+            icono,
+            descripcion,
+            frecuencia,
+            formato,
+            objetivo,
+            mejor_direccion,
+            categoria_catalog_id,
+            tipo_agregacion,
+            valor_min,
+            valor_suficiente,
+            valor_sobresaliente
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+          RETURNING
+            id,
+            nombre,
+            tipo,
+            kpi_base_id,
+            icono,
+            descripcion,
+            frecuencia,
+            formato,
+            objetivo,
+            mejor_direccion,
+            categoria_catalog_id,
+            tipo_agregacion,
+            valor_min,
+            valor_suficiente,
+            valor_sobresaliente,
+            created_at,
+            updated_at
+        `,
+        kpiValues(payload)
+      );
+    });
 
     if (!rows[0]) {
       return null;
@@ -212,6 +232,63 @@ class KpiRepository {
       categoria_nombre: categoryName.rows[0]?.name || 'Sin categoria',
       kpi_base_nombre: baseKpiName?.rows[0]?.nombre || null,
       usuarios_asignados: 0
+    });
+  }
+
+  async update(id, payload) {
+    await withTransaction(async (client) => {
+      const ids = payload.kpiBaseId ? [id, payload.kpiBaseId] : [id];
+      // Captures and KPI creation take shared locks on these same rows.
+      const { rows } = await client.query(
+        `SELECT id, tipo, formato, categoria_catalog_id FROM kpis
+         WHERE id = ANY($1::INTEGER[]) ORDER BY id FOR NO KEY UPDATE`,
+        [ids]
+      );
+      const current = rows.find((row) => row.id === id);
+      if (!current) {
+        throw Object.assign(new Error('KPI no encontrado.'), { status: 404 });
+      }
+
+      if (payload.kpiBaseId) {
+        validateBaseKpi(rows.find((row) => row.id === payload.kpiBaseId && row.id !== id));
+      }
+
+      if (payload.tipo !== current.tipo || payload.formato !== current.formato) {
+        const { rows: [usage] } = await client.query(
+          `SELECT
+             EXISTS (SELECT 1 FROM kpi_data_entries WHERE kpi_id = $1) AS has_entries,
+             EXISTS (SELECT 1 FROM kpis WHERE kpi_base_id = $1) AS has_dependents`,
+          [id]
+        );
+
+        if (usage.has_entries) {
+          throw new Error('No puedes cambiar el tipo o formato de un KPI que tiene capturas.');
+        }
+        if (usage.has_dependents && (payload.tipo !== 'captura' || payload.formato === 'fecha')) {
+          throw new Error('Otro KPI depende de este indicador como base.');
+        }
+      }
+
+      if (payload.categoriaCatalogId !== current.categoria_catalog_id) {
+        const { rows: [category] } = await client.query(
+          "SELECT is_active FROM catalogs WHERE id = $1 AND type = 'kpi_categories' FOR SHARE",
+          [payload.categoriaCatalogId]
+        );
+        if (!category?.is_active) {
+          throw new Error('Solo puedes seleccionar categorias KPI activas.');
+        }
+      }
+
+      await client.query(
+        `UPDATE kpis
+         SET nombre = $1, tipo = $2, kpi_base_id = $3, icono = $4,
+             descripcion = $5, frecuencia = $6, formato = $7, objetivo = $8,
+             mejor_direccion = $9, categoria_catalog_id = $10, tipo_agregacion = $11,
+             valor_min = $12, valor_suficiente = $13, valor_sobresaliente = $14,
+             updated_at = NOW()
+         WHERE id = $15`,
+        [...kpiValues(payload), id]
+      );
     });
   }
 

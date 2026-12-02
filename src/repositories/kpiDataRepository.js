@@ -67,7 +67,18 @@ class KpiDataRepository {
 
   async savePeriodValues(userId, workYear, workMonth, values) {
     await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `SELECT id, tipo, formato FROM kpis
+         WHERE id = ANY($1::INTEGER[]) ORDER BY id FOR SHARE`,
+        [values.map((value) => value.kpiId)]
+      );
+      const currentKpis = new Map(rows.map((row) => [row.id, row]));
       for (const value of values) {
+        const kpi = currentKpis.get(value.kpiId);
+        if (kpi?.tipo !== 'captura' || kpi.formato !== value.formato) {
+          throw new Error('La configuracion del KPI cambio. Vuelve a cargar la captura.');
+        }
+
         if (value.valor === null) {
           await client.query(
             `
